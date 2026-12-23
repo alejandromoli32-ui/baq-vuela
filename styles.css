@@ -905,6 +905,24 @@ h2 {
   text-align: right;
 }
 
+.flight-actions-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.quick-link-ext {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent-caribe);
+  text-decoration: none;
+}
+
+.quick-link-ext:hover {
+  text-decoration: underline;
+}
+
 .price-amount {
   font-family: var(--font-mono);
   font-size: 1.3rem;
@@ -1065,6 +1083,10 @@ h2 {
 
   .flight-price-col {
     text-align: left;
+  }
+
+  .flight-actions-col {
+    align-items: flex-start;
   }
 
   .live-status {

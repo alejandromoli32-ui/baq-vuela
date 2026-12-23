@@ -83,6 +83,25 @@ const FLIGHTS = [
   { id: 'F37', dir: 'from-baq', city: 'MTR', airline: 'Clic', dep: '14:00', arr: '14:55', stops: 0, baggage: true, day: '2027-03-09', price: 129000, avgPrice: 185000 }
 ];
 
+const AIRLINE_URLS = {
+  Wingo: 'https://www.wingo.com/',
+  JetSMART: 'https://jetsmart.com/co/es/',
+  LATAM: 'https://www.latamairlines.com/co/es',
+  Avianca: 'https://www.avianca.com/es/',
+  Clic: 'https://clicair.co/'
+};
+
+function buildFlightLinks(f) {
+  const city = CITIES[f.city];
+  const fromIata = state.direction === 'to-baq' ? city.iata : 'BAQ';
+  const toIata = state.direction === 'to-baq' ? 'BAQ' : city.iata;
+  const query = `Flights from ${fromIata} to ${toIata} on ${f.day}${state.tripType === 'oneway' ? ' oneway' : ''}`;
+  return {
+    airlineUrl: AIRLINE_URLS[f.airline] || 'https://www.google.com/travel/flights',
+    googleFlightsUrl: `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}`
+  };
+}
+
 // Estado global de la búsqueda automática
 const state = {
   direction: 'to-baq', // 'to-baq' | 'from-baq'
@@ -148,7 +167,9 @@ const els = {
   modalAirline: document.getElementById('modal-airline'),
   modalTitle: document.getElementById('modal-title'),
   modalBody: document.getElementById('modal-body'),
-  modalAlertBtn: document.getElementById('modal-alert-btn')
+  modalAlertBtn: document.getElementById('modal-alert-btn'),
+  modalGoogleBtn: document.getElementById('modal-google-btn'),
+  modalBookBtn: document.getElementById('modal-book-btn')
 };
 
 function getMultiplier() {
@@ -389,10 +410,13 @@ function renderResults() {
             <div class="price-sub">${state.tripType === 'roundtrip' ? 'Ida y vuelta est.' : 'Por trayecto'} · ${state.passengers} pax</div>
           </div>
 
-          <div>
+          <div class="flight-actions-col">
             <button type="button" class="btn-primary select-flight-btn" data-flight-id="${f.id}">
               Ver tarifa
             </button>
+            <a href="${buildFlightLinks(f).googleFlightsUrl}" class="quick-link-ext" target="_blank" rel="noopener noreferrer">
+              Buscar fecha en Google Flights ↗
+            </a>
           </div>
         </article>
       `;
@@ -420,6 +444,11 @@ function openFlightModal(flightId) {
     <p><strong>Equipaje:</strong> ${f.baggage ? 'Incluye artículo personal + equipaje de mano de 10 kg' : 'Tarifa básica con artículo personal'}</p>
     <p><strong>Total estimado (${state.passengers} pasajero/s):</strong> <span class="mono" style="font-weight:700; color: var(--accent-sol);">${formatCOP(f.price * mult)} COP</span></p>
   `;
+  const links = buildFlightLinks(f);
+  els.modalGoogleBtn.href = links.googleFlightsUrl;
+  els.modalBookBtn.href = links.airlineUrl;
+  els.modalBookBtn.textContent = `Ir a ${f.airline} ↗`;
+
   els.modal.classList.remove('is-hidden');
 
   els.modalAlertBtn.onclick = () => {
